@@ -1,0 +1,84 @@
+<div id="workspace">
+  <section class="display-column" aria-label="Arduino touchscreen preview">
+    <div class="panel-label"><span>TOUCHSCREEN</span><span>800 × 480 · LANDSCAPE</span></div>
+    <div class="screen-wrap"><div class="screen" id="screen">
+      <header><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 17h20"/><circle cx="15" cy="6" r="3"/><circle cx="8" cy="17" r="3"/></svg>AccuLift <b>PRO</b></div><span class="version">V2.0 <i class="connection-dot"></i></span></header>
+      <div class="screen-body">
+        <nav aria-label="Touchscreen pages">
+          <button data-page="control" class="active"><span>↕</span>Control</button>
+          <button data-page="presets"><span>▤</span>Presets</button>
+          <button data-page="calibration"><span>⌖</span>Calibrate</button>
+          <button data-page="settings"><span>☷</span>Settings</button>
+          <button data-page="status"><span>◉</span>Status</button>
+          <div class="nav-unit" id="nav-unit">mm</div>
+        </nav>
+        <main>
+          <div id="message" role="status" aria-live="polite"></div>
+          <section class="page" id="page-control" aria-label="Control page">
+            <div class="height-card"><div class="eyebrow">ROUTER BIT HEIGHT</div><div class="height-number"><span id="height">20.000</span><small id="height-unit">mm</small></div><div class="height-sub"><span id="mode">NOT HOMED</span><span id="target-label">Work position</span></div></div>
+            <div class="three jog-row"><button id="lower" data-action="lower">⌄ Lower</button><button id="set-zero" data-action="zero">Set zero</button><button id="raise" data-action="raise">⌃ Raise</button></div>
+            <div class="increment-row"><span>INCREMENT <small id="increment-unit">mm</small></span><div id="increments" role="group" aria-label="Adjustment increment"></div><button class="text-button" data-action="go_zero" id="go-zero">Go to zero</button></div>
+            <div class="target-row"><label for="target">GO TO</label><input id="target" value="10" aria-label="Target work height" inputmode="decimal"/><button id="move" data-action="move">Move</button><button id="stop-motion" data-action="stop">Stop lift</button></div>
+            <div class="two outputs"><div><span>ROUTER</span><strong id="router-state">⏻ OFF</strong></div><div><span>DUST COLLECTION</span><strong id="dust-state">◌ OFF</strong></div></div>
+            <div class="two"><button class="start" id="router-start" data-action="router_start">⊙ START</button><button class="stop" id="router-stop" data-action="router_stop">□ STOP</button></div>
+          </section>
+          <section class="page" id="page-presets" hidden aria-label="Presets page">
+            <h2>Saved heights <small>Relative to work zero</small></h2>
+            <div id="preset-list" class="preset-list"></div>
+            <div class="preset-edit"><label>Name<input id="preset-name" value="My preset" maxlength="60"/></label><label>Height <span class="unit-label">mm</span><input id="preset-value" value="6" inputmode="decimal"/></label></div>
+            <div class="three"><button data-action="preset_save">Save / update</button><button data-action="capture">Save current</button><button id="preset-delete" data-action="preset_delete">Delete selected</button></div>
+            <p class="help">Select a preset to edit it. Tap its arrow to move the lift.</p>
+          </section>
+          <section class="page" id="page-calibration" hidden aria-label="Calibration page">
+            <h2>Home & calibrate</h2>
+            <div class="cal-card"><div><h3>Machine reference</h3><p>Lower both motors to the bottom limit.<br/>Work zero is retained.</p></div><button id="home" class="accent" data-action="home">⌂ Home lift</button></div>
+            <div class="switch-row"><span id="lower-switch">Lower · clear</span><span id="upper-switch">Upper · clear</span><span id="home-state">Not homed</span></div>
+            <div class="cal-card"><div><h3>Touch probe</h3><p id="probe-help"></p></div><button id="probe" class="accent" data-action="probe">⌖ Probe bit</button></div>
+            <p class="help">Contact sets zero minus plate thickness. No automatic retract.</p>
+            <div class="two"><button data-action="go_zero" id="cal-go-zero">Go to zero</button><button data-action="stop" id="abort">Abort calibration</button></div>
+          </section>
+          <section class="page" id="page-settings" hidden aria-label="Machine settings page">
+            <h2>Machine settings <small>Simulation assumptions</small></h2>
+            <div id="settings-grid" class="settings-grid"></div>
+            <div class="speed-row"><label for="speed">Movement speed · mm/s</label><input id="speed" type="number" min="0.1" step="0.1"/><button data-action="speed" id="speed-apply">Set speed</button></div>
+            <div class="two"><button data-action="settings" id="settings-apply" class="accent">Apply machine settings</button><button data-action="dust" id="dust-hold">Hold dust on</button></div>
+            <p class="help">Applying machine settings requires rehoming. Units and backups are in the simulator sidebar.</p>
+          </section>
+          <section class="page" id="page-status" hidden aria-label="Status page">
+            <h2>Machine status</h2>
+            <div class="status-grid" id="status-grid"></div>
+            <p class="help" id="status-fault">All positions and readings are simulated.</p>
+            <div class="two"><button data-action="release" id="release">Release E-stop</button><button data-action="reset" id="reset">Reset fault</button></div>
+            <p class="help">Clear failures using the simulator sidebar, reset, then home.</p>
+          </section>
+        </main>
+      </div>
+      <footer><span class="simulation">✓ SIMULATION MODE</span><span id="environment">21.4 °C | 42% RH</span><button class="emergency" data-action="estop">E-STOP</button></footer>
+    </div></div>
+  </section>
+  <aside class="router-column" aria-label="Separate router visualization">
+    <div class="panel-label"><span>VIRTUAL ROUTER</span><span id="connection">LIVE</span></div>
+    <div class="router-card">
+      <div class="router-title"><span>Lift mechanism</span><span id="mechanism-mode">IDLE</span></div>
+      <svg id="mechanism" viewBox="0 0 300 330" role="img" aria-label="Animated dual motor router lift">
+        <defs><linearGradient id="body-fill" x1="0" x2="1"><stop stop-color="#274758"/><stop offset=".5" stop-color="#395d6d"/><stop offset="1" stop-color="#213d4c"/></linearGradient><pattern id="screw" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="6" height="10" fill="#526875"/><path d="M0 8l6-5" stroke="#9db1bd" stroke-width="2"/></pattern></defs>
+        <rect x="24" y="28" width="252" height="16" rx="3" fill="#8fa2ac"/><rect x="24" y="28" width="252" height="4" fill="#c8d6dc"/>
+        <text x="150" y="17" text-anchor="middle" fill="#7d939f" font-size="10" letter-spacing="2">ROUTER TABLE</text>
+        <path d="M58 52v224M242 52v224" stroke="url(#screw)" stroke-width="10"/>
+        <path d="M58 52v224M242 52v224" stroke="#435765" stroke-width="2"/>
+        <g id="carriage">
+          <path id="bridge" d="M58 170L242 170" stroke="#70d5c4" stroke-width="10"/>
+          <g id="motor-a"><rect x="44" y="-9" width="28" height="18" rx="4" fill="#5bb7a8"/></g>
+          <g id="motor-b"><rect x="228" y="-9" width="28" height="18" rx="4" fill="#5bb7a8"/></g>
+          <g id="router-body"><path d="M149 -101v39" stroke="#d1dce1" stroke-width="5"/><path d="M144 -101h10v12h-10z" fill="#80d3f6"/><rect x="109" y="-61" width="82" height="100" rx="12" fill="url(#body-fill)" stroke="#57717e"/><rect x="105" y="-48" width="90" height="15" rx="3" fill="#567885"/><path d="M121 -18h58M121 -10h58M121 -2h58" stroke="#182e3b" stroke-width="4"/><text x="150" y="25" text-anchor="middle" fill="#9ebdca" font-size="9" letter-spacing="2">ACCU LIFT</text></g>
+        </g>
+        <rect x="35" y="283" width="46" height="28" rx="5" fill="#243746"/><rect x="219" y="283" width="46" height="28" rx="5" fill="#243746"/>
+        <text x="58" y="302" text-anchor="middle" fill="#9cb0bb" font-size="11">A</text><text x="242" y="302" text-anchor="middle" fill="#9cb0bb" font-size="11">B</text>
+        <circle id="lower-light" cx="28" cy="271" r="4" fill="#415362"/><circle id="upper-light" cx="28" cy="54" r="4" fill="#415362"/>
+      </svg>
+      <div class="motor-readings"><div><span>MOTOR A</span><strong id="motor-a-value">20.000 mm</strong></div><div><span>MOTOR B</span><strong id="motor-b-value">20.000 mm</strong></div></div>
+      <div class="sync-state"><span id="sync-dot">●</span><span id="sync-label">Motors synchronized</span></div>
+    </div>
+    <p class="router-note">Simulator view only<br/>Separate from the Arduino screen</p>
+  </aside>
+</div>
